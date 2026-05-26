@@ -1,0 +1,3029 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>РАЙПО Слободской — магазин</title>
+  <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+  <style>
+    :root {
+      --bg: #101114;
+      --surface: #181a20;
+      --surface-2: #20232b;
+      --line: rgba(255,255,255,.09);
+      --text: #f4f6fb;
+      --muted: #aab0bd;
+      --accent: #4f8cff;
+      --accent-2: #36c58a;
+      --danger: #ff6464;
+      --warning: #f6b84b;
+      --radius: 8px;
+      --shadow: 0 12px 34px rgba(0,0,0,.36);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(135deg, rgba(79,140,255,.14), transparent 34%),
+        linear-gradient(315deg, rgba(54,197,138,.10), transparent 38%),
+        var(--bg);
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: min(1040px, 100%);
+      margin: 0 auto;
+      padding: 12px 12px 92px;
+    }
+
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 8px 0 10px;
+      background: linear-gradient(180deg, rgba(16,17,20,.96), rgba(16,17,20,.78));
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.2;
+    }
+
+    .brand div {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .cart-pill {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      border-radius: 999px;
+      padding: 8px 10px;
+      font-weight: 800;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tab, .btn, .icon-btn {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: transform .16s ease, background .16s ease, border-color .16s ease;
+    }
+
+    .tab {
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .tab.active {
+      background: rgba(79,140,255,.23);
+      border-color: rgba(79,140,255,.44);
+    }
+
+    .tab:active, .btn:active, .icon-btn:active { transform: scale(.98); }
+
+    .screen {
+      display: none;
+      animation: fadeIn .22s ease;
+    }
+
+    .screen.active { display: block; }
+
+    .toolbar {
+      display: grid;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      border-radius: var(--radius);
+      padding: 0 10px;
+    }
+
+    .search span { color: var(--muted); }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      outline: none;
+      padding: 11px 12px;
+      font-size: 14px;
+    }
+
+    .search input {
+      border: 0;
+      background: transparent;
+      padding: 12px 0;
+    }
+
+    textarea { min-height: 84px; resize: vertical; }
+    select option { color: #111; }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: rgba(54,197,138,.18);
+      border-color: rgba(54,197,138,.36);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 760px) {
+      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .toolbar { grid-template-columns: 320px 1fr; align-items: start; }
+    }
+
+    .product {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(24,26,32,.86);
+      box-shadow: var(--shadow);
+      min-height: 264px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-img {
+      height: 120px;
+      background: linear-gradient(135deg, rgba(79,140,255,.28), rgba(54,197,138,.18));
+      display: grid;
+      place-items: center;
+      color: rgba(255,255,255,.82);
+      font-weight: 900;
+      font-size: 28px;
+      overflow: hidden;
+    }
+
+    .product-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .product-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .product-title {
+      min-height: 34px;
+      font-size: 13px;
+      line-height: 1.28;
+      font-weight: 900;
+    }
+
+    .product-desc {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .product-bottom {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .price { font-size: 14px; font-weight: 950; }
+    .stock { color: var(--muted); font-size: 11px; }
+
+    .btn {
+      padding: 10px 12px;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .btn.primary {
+      background: rgba(79,140,255,.26);
+      border-color: rgba(79,140,255,.42);
+    }
+
+    .btn.success {
+      background: rgba(54,197,138,.20);
+      border-color: rgba(54,197,138,.38);
+    }
+
+    .btn.danger {
+      background: rgba(255,100,100,.16);
+      border-color: rgba(255,100,100,.32);
+    }
+
+    .btn.full { width: 100%; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    .empty, .notice {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.05);
+      border-radius: var(--radius);
+      padding: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .line {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      border: 1px solid var(--line);
+      background: rgba(24,26,32,.86);
+      border-radius: var(--radius);
+      padding: 11px;
+    }
+
+    .line-title { font-size: 14px; font-weight: 900; }
+    .line-sub { margin-top: 3px; color: var(--muted); font-size: 12px; }
+
+    .qty {
+      display: grid;
+      grid-template-columns: 34px 28px 34px 34px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .qty-value {
+      text-align: center;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .form {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .order {
+      border: 1px solid var(--line);
+      background: rgba(24,26,32,.86);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .order-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    .badge {
+      border-radius: 999px;
+      padding: 5px 8px;
+      background: rgba(246,184,75,.14);
+      border: 1px solid rgba(246,184,75,.28);
+      color: #ffd58a;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .order-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .order-repeat-btn {
+      width: 100%;
+      border: 1px solid rgba(54,197,138,.22);
+      background: linear-gradient(135deg, rgba(54,197,138,.16), rgba(54,197,138,.08));
+      color: #dff9ee;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .repeat-pay-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      display: none;
+      align-items: end;
+      justify-content: center;
+      background: rgba(5,8,18,.66);
+      padding: 14px;
+    }
+
+    .repeat-pay-overlay.open { display: flex; }
+
+    .repeat-pay-sheet {
+      width: min(520px, 100%);
+      border-radius: 26px 26px 18px 18px;
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,.08);
+      background:
+        radial-gradient(circle at top, rgba(64,137,255,.12), transparent 44%),
+        linear-gradient(180deg, rgba(24,27,38,.98), rgba(17,19,28,.98));
+      box-shadow: 0 20px 48px rgba(0,0,0,.44);
+    }
+
+    .repeat-pay-title {
+      font-size: 18px;
+      font-weight: 950;
+    }
+
+    .repeat-pay-subtitle {
+      margin-top: 6px;
+      color: rgba(255,255,255,.68);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .repeat-pay-options {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .repeat-pay-option {
+      width: 100%;
+      text-align: left;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.05);
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px 15px;
+      cursor: pointer;
+    }
+
+    .repeat-pay-option strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .repeat-pay-option span {
+      display: block;
+      margin-top: 4px;
+      color: rgba(255,255,255,.58);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .repeat-pay-cancel {
+      width: 100%;
+      margin-top: 12px;
+      border: none;
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, transparent, rgba(16,17,20,.96) 34%);
+      border-top: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+
+    .bottom-inner {
+      width: min(1040px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .total {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      border-radius: var(--radius);
+      padding: 9px 10px;
+    }
+
+    .total div:first-child { color: var(--muted); font-size: 11px; }
+    .total div:last-child { margin-top: 2px; font-size: 15px; font-weight: 950; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: end;
+      justify-content: center;
+      z-index: 60;
+      background: rgba(0,0,0,.56);
+      padding: 14px;
+    }
+
+    .modal.active { display: flex; }
+
+    .modal-body {
+      width: min(540px, 100%);
+      max-height: 86vh;
+      overflow: auto;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      animation: slideUp .22s ease;
+    }
+
+    .modal-content { padding: 12px; }
+    .hidden { display: none !important; }
+
+    .admin-subnav {
+      display: flex;
+      gap: 6px;
+      padding: 10px 12px;
+      overflow-x: auto;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 12px;
+    }
+
+    .admin-subnav-btn {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: transparent;
+      color: rgba(255,255,255,0.65);
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .admin-subnav-btn.active {
+      background: #2d6a4f;
+      border-color: #2d6a4f;
+      color: #fff;
+    }
+
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 12px 12px;
+    }
+
+    .admin-stat-card {
+      background: rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .admin-stat-label {
+      font-size: 11px;
+      color: rgba(255,255,255,0.45);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .admin-stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 2px;
+    }
+
+    .admin-order-card {
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 0 12px 8px;
+    }
+
+    .admin-order-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .admin-order-id { font-weight: 600; color: #fff; font-size: 14px; }
+    .admin-order-amount { font-weight: 600; color: #74c69d; font-size: 14px; }
+    .admin-order-meta { font-size: 12px; color: rgba(255,255,255,0.45); margin-bottom: 8px; }
+
+    .admin-status-select {
+      width: 100%;
+      padding: 7px 10px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .admin-order-detail {
+      display: none;
+      margin-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 10px;
+    }
+
+    .admin-order-item-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: rgba(255,255,255,0.75);
+      padding: 3px 0;
+      gap: 12px;
+    }
+
+    .admin-product-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 0 12px 8px;
+    }
+
+    .admin-product-info { flex: 1; min-width: 0; }
+    .admin-product-name { font-size: 14px; font-weight: 500; color: #fff; }
+    .admin-product-meta { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+    .admin-product-price { font-size: 14px; font-weight: 600; color: #74c69d; white-space: nowrap; }
+    .admin-product-actions { display: flex; gap: 6px; }
+
+    .admin-category-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 0 12px 8px;
+    }
+
+    .admin-category-name { font-size: 14px; font-weight: 500; color: #fff; }
+    .admin-category-count { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+
+    .btn-add {
+      padding: 8px 16px;
+      background: #2d6a4f;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-icon-sm {
+      padding: 6px 8px;
+      background: rgba(255,255,255,0.08);
+      border: none;
+      border-radius: 6px;
+      color: rgba(255,255,255,0.7);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-icon-danger {
+      padding: 6px 8px;
+      background: rgba(192,57,43,0.2);
+      border: none;
+      border-radius: 6px;
+      color: #e74c3c;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .admin-filter-bar {
+      display: flex;
+      gap: 6px;
+      padding: 0 12px 10px;
+      overflow-x: auto;
+    }
+
+    .filter-chip {
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: transparent;
+      color: rgba(255,255,255,0.6);
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-chip.active { background: #2d6a4f; border-color: #2d6a4f; color: #fff; }
+
+    .admin-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .admin-pagination button {
+      padding: 6px 12px;
+      background: rgba(255,255,255,0.08);
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .admin-pagination button:disabled { opacity: 0.3; cursor: default; }
+
+    .admin-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 1000;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .admin-modal-overlay.open { display: flex; }
+
+    .admin-modal {
+      background: #1a1a2e;
+      border-radius: 16px 16px 0 0;
+      padding: 20px 16px 32px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .admin-modal h3 { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 16px; }
+    .admin-modal label { display: block; font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 4px; margin-top: 10px; }
+
+    .admin-modal input,
+    .admin-modal select,
+    .admin-modal textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .admin-modal-footer { display: flex; gap: 8px; margin-top: 20px; }
+    .admin-modal-footer button { flex: 1; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
+    .btn-modal-cancel { background: rgba(255,255,255,0.1); color: #fff; }
+    .btn-modal-save { background: #2d6a4f; color: #fff; }
+
+    .payment-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 1200;
+      background: rgba(4, 8, 20, 0.74);
+      backdrop-filter: blur(16px);
+      padding: 12px;
+    }
+
+    .payment-overlay.open { display: flex; }
+
+    .payment-sheet {
+      width: min(560px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      border: 1px solid rgba(255,255,255,.08);
+      background:
+        radial-gradient(circle at top right, rgba(79,140,255,.18), transparent 34%),
+        radial-gradient(circle at top left, rgba(54,197,138,.14), transparent 30%),
+        #121723;
+      border-radius: 24px 24px 16px 16px;
+      box-shadow: 0 28px 70px rgba(0,0,0,.5);
+      animation: paymentSheetIn .34s cubic-bezier(.22,1,.36,1);
+    }
+
+    .payment-head {
+      padding: 18px 18px 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .payment-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -.02em;
+    }
+
+    .payment-subtitle {
+      margin-top: 4px;
+      color: rgba(255,255,255,.62);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .payment-close {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .payment-body { padding: 0 18px 20px; }
+
+    .payment-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 18px;
+      background: linear-gradient(135deg, rgba(79,140,255,.22), rgba(54,197,138,.16));
+      border: 1px solid rgba(255,255,255,.1);
+      margin-bottom: 16px;
+    }
+
+    .payment-hero::after {
+      content: "";
+      position: absolute;
+      inset: -40% auto auto 50%;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(255,255,255,.2), transparent 70%);
+      transform: translateX(-50%);
+      animation: heroPulse 3s ease-in-out infinite;
+    }
+
+    .payment-amount {
+      position: relative;
+      z-index: 1;
+      font-size: 30px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .payment-caption {
+      position: relative;
+      z-index: 1;
+      margin-top: 8px;
+      color: rgba(255,255,255,.74);
+      font-size: 13px;
+    }
+
+    .payment-card-visual {
+      margin-top: 14px;
+      position: relative;
+      z-index: 1;
+      border-radius: 20px;
+      padding: 16px;
+      background: linear-gradient(135deg, rgba(10,15,27,.88), rgba(31,45,70,.78));
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+    }
+
+    .payment-card-chip {
+      width: 42px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #d8b35c, #f2df9d);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.45);
+      margin-bottom: 22px;
+    }
+
+    .payment-card-number {
+      letter-spacing: .22em;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .payment-card-meta {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: rgba(255,255,255,.74);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .payment-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .payment-grid.two {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .payment-label {
+      display: block;
+      color: rgba(255,255,255,.58);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .payment-input {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.1);
+      background: rgba(255,255,255,.05);
+      color: #fff;
+      padding: 13px 14px;
+      font-size: 15px;
+      transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+
+    .payment-input:focus {
+      border-color: rgba(79,140,255,.55);
+      box-shadow: 0 0 0 4px rgba(79,140,255,.12);
+      transform: translateY(-1px);
+    }
+
+    .payment-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .payment-sbp-shell {
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+    }
+
+    .payment-sbp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: linear-gradient(90deg, #15c46f, #16a085);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .payment-sbp-qr {
+      margin: 18px auto 12px;
+      width: 190px;
+      height: 190px;
+      border-radius: 24px;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,.86) 10px, transparent 10px) 0 0 / 38px 38px,
+        linear-gradient(rgba(0,0,0,.86) 10px, transparent 10px) 0 0 / 38px 38px,
+        linear-gradient(135deg, rgba(255,255,255,.96), rgba(230,247,239,.96));
+      box-shadow: 0 20px 38px rgba(0,0,0,.24);
+      position: relative;
+    }
+
+    .payment-sbp-qr::before,
+    .payment-sbp-qr::after {
+      content: "";
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border: 10px solid #111;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .payment-sbp-qr::before { top: 16px; left: 16px; }
+    .payment-sbp-qr::after { right: 16px; bottom: 16px; }
+
+    .payment-sbp-body {
+      padding: 0 16px 18px;
+      text-align: center;
+    }
+
+    .payment-sbp-hint {
+      color: rgba(255,255,255,.74);
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .payment-sbp-banks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .payment-bank-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      font-size: 12px;
+      color: rgba(255,255,255,.86);
+    }
+
+    .payment-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.05);
+      margin-top: 14px;
+    }
+
+    .payment-status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #36c58a;
+      box-shadow: 0 0 0 0 rgba(54,197,138,.52);
+      animation: dotPulse 1.8s ease infinite;
+    }
+
+    .payment-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .payment-btn {
+      flex: 1;
+      border: 0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .18s ease, opacity .18s ease, box-shadow .18s ease;
+    }
+
+    .payment-btn:active { transform: scale(.98); }
+    .payment-btn.secondary { background: rgba(255,255,255,.08); color: #fff; }
+    .payment-btn.primary {
+      background: linear-gradient(135deg, #4f8cff, #36c58a);
+      color: #fff;
+      box-shadow: 0 16px 28px rgba(54,197,138,.22);
+    }
+
+    .payment-btn:disabled { opacity: .58; cursor: not-allowed; box-shadow: none; }
+
+    .payment-processing {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      justify-content: center;
+      padding: 14px;
+      margin-top: 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.05);
+      color: rgba(255,255,255,.84);
+      font-size: 13px;
+    }
+
+    .payment-processing.show { display: flex; }
+
+    .payment-spinner {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.2);
+      border-top-color: #fff;
+      animation: spin .9s linear infinite;
+    }
+
+    .payment-success {
+      display: none;
+      padding-top: 10px;
+    }
+
+    .payment-success.show { display: block; }
+
+    .payment-success-hero {
+      text-align: center;
+      padding: 8px 0 18px;
+    }
+
+    .payment-success-icon {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.18), rgba(54,197,138,.18)), rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: 0 18px 40px rgba(54,197,138,.18);
+    }
+
+    .payment-success-ring {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 3px solid rgba(54,197,138,.2);
+      border-top-color: #36c58a;
+      position: relative;
+    }
+
+    .payment-success-ring.animate {
+      animation: successSpin .8s ease forwards;
+    }
+
+    .payment-success-ring.done {
+      border-color: rgba(54,197,138,.28);
+      animation: none;
+    }
+
+    .payment-success-check {
+      position: absolute;
+      left: 13px;
+      top: 14px;
+      width: 24px;
+      height: 14px;
+      border-left: 4px solid #36c58a;
+      border-bottom: 4px solid #36c58a;
+      transform: rotate(-45deg) scale(0);
+      transform-origin: center;
+      opacity: 0;
+    }
+
+    .payment-success-ring.done .payment-success-check {
+      animation: checkReveal .36s .05s ease forwards;
+    }
+
+    .payment-success-title {
+      font-size: 24px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .payment-success-subtitle {
+      color: rgba(255,255,255,.7);
+      font-size: 13px;
+      line-height: 1.5;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    .payment-receipt {
+      margin-top: 12px;
+      border-radius: 22px;
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .payment-receipt-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: baseline;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed rgba(255,255,255,.14);
+    }
+
+    .payment-receipt-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .payment-receipt-meta {
+      color: rgba(255,255,255,.58);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .payment-receipt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      font-size: 13px;
+      color: rgba(255,255,255,.84);
+    }
+
+    .payment-receipt-row.muted {
+      color: rgba(255,255,255,.58);
+      font-size: 12px;
+    }
+
+    .payment-receipt-row.total {
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(255,255,255,.14);
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .payment-receipt-items {
+      max-height: 180px;
+      overflow: auto;
+      margin-top: 6px;
+      padding-right: 2px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes paymentSheetIn {
+      from { opacity: 0; transform: translateY(26px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes heroPulse {
+      0%, 100% { opacity: .28; transform: translateX(-50%) scale(.92); }
+      50% { opacity: .65; transform: translateX(-50%) scale(1.08); }
+    }
+
+    @keyframes dotPulse {
+      0% { box-shadow: 0 0 0 0 rgba(54,197,138,.48); }
+      70% { box-shadow: 0 0 0 10px rgba(54,197,138,0); }
+      100% { box-shadow: 0 0 0 0 rgba(54,197,138,0); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes successSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      75% { transform: rotate(320deg) scale(1.04); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    @keyframes checkReveal {
+      from { opacity: 0; transform: rotate(-45deg) scale(0.4); }
+      to { opacity: 1; transform: rotate(-45deg) scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div id="loading-screen" class="hidden"></div>
+  <div id="user-panel" class="app">
+    <div class="top">
+      <div class="header">
+        <div class="brand">
+          <h1>РАЙПО Слободской</h1>
+          <div id="userLine">Подключение VK...</div>
+        </div>
+        <div class="cart-pill" id="cartPill">0 товаров</div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-screen="catalog">Каталог</button>
+        <button class="tab" data-screen="cart">Корзина</button>
+        <button class="tab" data-screen="checkout">Заказ</button>
+        <button class="tab" data-screen="history">История</button>
+        <button class="tab" id="tab-admin" data-screen="admin" style="display:none">⚙️ Админ</button>
+      </div>
+    </div>
+
+    <section class="screen active" id="catalogScreen">
+      <div class="toolbar">
+        <div class="search">
+          <span>⌕</span>
+          <input id="searchInput" type="search" placeholder="Поиск: хлеб, молоко, выпечка" />
+        </div>
+        <div class="chips" id="categoryChips"></div>
+      </div>
+      <div class="grid" id="productGrid"></div>
+    </section>
+
+    <section class="screen" id="cartScreen">
+      <div class="list" id="cartList"></div>
+      <div class="form">
+        <button class="btn danger full" id="clearCartBtn">Очистить корзину</button>
+      </div>
+    </section>
+
+    <section class="screen" id="checkoutScreen">
+      <div class="notice">
+        Оплата в дипломном проекте имитируется: при выборе карты или СБП заказ сохраняется как оплаченный, без реального списания средств.
+      </div>
+      <div class="form">
+        <div class="field">
+          <label for="deliveryType">Способ получения</label>
+          <select id="deliveryType">
+            <option value="delivery">Доставка</option>
+            <option value="pickup">Самовывоз</option>
+          </select>
+        </div>
+        <div class="field" id="addressField">
+          <label for="addressInput">Адрес доставки</label>
+          <input id="addressInput" placeholder="г. Слободской, улица, дом, квартира" autocomplete="street-address" />
+        </div>
+        <div class="field">
+          <label for="phoneInput">Телефон</label>
+          <input id="phoneInput" placeholder="+7..." autocomplete="tel" />
+        </div>
+        <div class="field">
+          <label for="commentInput">Комментарий</label>
+          <textarea id="commentInput" placeholder="Например: позвонить за 10 минут"></textarea>
+        </div>
+        <div class="field">
+          <label for="paymentMethod">Способ оплаты</label>
+          <select id="paymentMethod">
+            <option value="card">Карта (имитация)</option>
+            <option value="sbp">СБП (имитация)</option>
+            <option value="cash">Наличными при получении</option>
+          </select>
+        </div>
+        <button class="btn success full" id="submitOrderBtn">Оплатить и оформить</button>
+        <div class="notice hidden" id="orderResult"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="historyScreen">
+      <div class="list" id="ordersList"></div>
+    </section>
+
+    <section class="screen" id="adminScreen">
+      <div id="admin-panel">
+        <div class="admin-subnav">
+          <button class="admin-subnav-btn active" data-admin-section="dashboard">Дашборд</button>
+          <button class="admin-subnav-btn" data-admin-section="orders">Заказы</button>
+          <button class="admin-subnav-btn" data-admin-section="products">Товары</button>
+          <button class="admin-subnav-btn" data-admin-section="categories">Категории</button>
+        </div>
+
+        <div id="admin-dashboard" class="admin-section">
+          <div class="admin-stats-grid" id="admin-stats-grid"></div>
+          <div id="admin-recent-orders"></div>
+        </div>
+
+        <div id="admin-orders" class="admin-section hidden">
+          <div class="admin-filter-bar" id="admin-order-filters">
+            <button class="filter-chip active" data-status="">Все</button>
+            <button class="filter-chip" data-status="pending">Принят</button>
+            <button class="filter-chip" data-status="processing">Обработка</button>
+            <button class="filter-chip" data-status="assembling">Сборка</button>
+            <button class="filter-chip" data-status="delivering">Доставка</button>
+            <button class="filter-chip" data-status="completed">Выполнен</button>
+            <button class="filter-chip" data-status="cancelled">Отменён</button>
+          </div>
+          <div id="admin-orders-list"></div>
+          <div class="admin-pagination">
+            <button id="admin-orders-prev" disabled>← Назад</button>
+            <span id="admin-orders-count"></span>
+            <button id="admin-orders-next">Вперёд →</button>
+          </div>
+        </div>
+
+        <div id="admin-products" class="admin-section hidden">
+          <div style="display:flex;gap:8px;margin-bottom:12px;padding:0 12px">
+            <input type="text" id="admin-product-search" placeholder="Поиск товара...">
+            <button class="btn-add" id="admin-add-product">+</button>
+          </div>
+          <div id="admin-products-list"></div>
+        </div>
+
+        <div id="admin-categories" class="admin-section hidden">
+          <div style="text-align:right;margin-bottom:12px;padding:0 12px">
+            <button class="btn-add" id="admin-add-category">+ Добавить</button>
+          </div>
+          <div id="admin-categories-list"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="bottom">
+    <div class="bottom-inner">
+      <div class="total">
+        <div>Итого</div>
+        <div id="totalSum">0.00 ₽</div>
+      </div>
+      <button class="btn primary" id="primaryBtn">В корзину</button>
+    </div>
+  </div>
+
+  <div class="modal" id="productModal">
+    <div class="modal-body">
+      <div class="product-img" id="modalImage"></div>
+      <div class="modal-content">
+        <div class="order-head">
+          <div id="modalTitle">Товар</div>
+          <button class="icon-btn" id="closeModalBtn">×</button>
+        </div>
+        <p class="product-desc" id="modalDescription"></p>
+        <div class="line-sub" id="modalStock"></div>
+        <div class="product-bottom" style="margin-top:14px">
+          <div class="price" id="modalPrice">0 ₽</div>
+          <button class="btn primary" id="modalAddBtn">В корзину</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-modal-overlay" id="admin-product-modal">
+    <div class="admin-modal">
+      <h3 id="admin-pmodal-title">Добавить товар</h3>
+      <input type="hidden" id="admin-pmodal-id">
+      <label>Название *</label>
+      <input type="text" id="admin-pmodal-name" placeholder="Хлеб пшеничный">
+      <label>Описание</label>
+      <textarea id="admin-pmodal-desc" placeholder="Краткое описание..." style="min-height:60px"></textarea>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div>
+          <label>Цена (₽) *</label>
+          <input type="number" id="admin-pmodal-price" min="0" step="0.01" placeholder="49.90">
+        </div>
+        <div>
+          <label>Остаток</label>
+          <input type="number" id="admin-pmodal-stock" min="0" value="0">
+        </div>
+      </div>
+      <label>Категория *</label>
+      <select id="admin-pmodal-category"><option value="">— выберите —</option></select>
+      <label>URL изображения</label>
+      <input type="text" id="admin-pmodal-image" placeholder="https://...">
+      <div class="admin-modal-footer">
+        <button class="btn-modal-cancel" data-close-modal="admin-product-modal">Отмена</button>
+        <button class="btn-modal-save" id="admin-save-product">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-modal-overlay" id="admin-category-modal">
+    <div class="admin-modal">
+      <h3 id="admin-cmodal-title">Добавить категорию</h3>
+      <input type="hidden" id="admin-cmodal-id">
+      <label>Название *</label>
+      <input type="text" id="admin-cmodal-name" placeholder="Молочные продукты">
+      <div class="admin-modal-footer">
+        <button class="btn-modal-cancel" data-close-modal="admin-category-modal">Отмена</button>
+        <button class="btn-modal-save" id="admin-save-category">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="payment-overlay" id="paymentOverlay">
+    <div class="payment-sheet">
+      <div class="payment-head">
+        <div>
+          <h3 class="payment-title" id="paymentTitle">Оплата заказа</h3>
+          <div class="payment-subtitle" id="paymentSubtitle">Подтвердите способ оплаты и завершите оформление.</div>
+        </div>
+        <button class="payment-close" id="paymentCloseBtn">✕</button>
+      </div>
+      <div class="payment-body">
+        <div class="payment-hero">
+          <div class="payment-amount" id="paymentAmount">0 ₽</div>
+          <div class="payment-caption" id="paymentCaption">Заказ готов к оплате</div>
+          <div class="payment-card-visual" id="paymentCardVisual">
+            <div class="payment-card-chip"></div>
+            <div class="payment-card-number" id="paymentCardPreview">•••• •••• •••• 4242</div>
+            <div class="payment-card-meta">
+              <span id="paymentCardHolderPreview">CARD HOLDER</span>
+              <span id="paymentCardExpiryPreview">12/30</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="paymentCardForm">
+          <div class="payment-grid">
+            <div>
+              <label class="payment-label" for="paymentCardNumber">Номер карты</label>
+              <input class="payment-input" id="paymentCardNumber" inputmode="numeric" placeholder="0000 0000 0000 0000" maxlength="19">
+            </div>
+            <div>
+              <label class="payment-label" for="paymentCardHolder">Имя держателя</label>
+              <input class="payment-input" id="paymentCardHolder" placeholder="IVAN IVANOV">
+            </div>
+          </div>
+          <div class="payment-grid two" style="margin-top:12px">
+            <div>
+              <label class="payment-label" for="paymentCardExpiry">Срок действия</label>
+              <input class="payment-input" id="paymentCardExpiry" inputmode="numeric" placeholder="12/30" maxlength="5">
+            </div>
+            <div>
+              <label class="payment-label" for="paymentCardCvv">CVV</label>
+              <input class="payment-input" id="paymentCardCvv" inputmode="numeric" placeholder="123" maxlength="4">
+            </div>
+          </div>
+        </div>
+
+        <div id="paymentSbpView" class="hidden">
+          <div class="payment-sbp-shell">
+            <div class="payment-sbp-top">
+              <span>Система быстрых платежей</span>
+              <span id="paymentSbpTimer">01:59</span>
+            </div>
+            <div class="payment-sbp-qr"></div>
+            <div class="payment-sbp-body">
+              <div class="payment-sbp-hint">Отсканируйте QR-код в приложении банка или подтвердите оплату кнопкой ниже.</div>
+              <div class="payment-sbp-banks">
+                <span class="payment-bank-pill">СберБанк</span>
+                <span class="payment-bank-pill">Т-Банк</span>
+                <span class="payment-bank-pill">ВТБ</span>
+                <span class="payment-bank-pill">Альфа-Банк</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="payment-status">
+          <div class="payment-status-dot"></div>
+          <div id="paymentStatusText">Платёж защищён. Данные используются только для демонстрации сценария.</div>
+        </div>
+
+        <div class="payment-processing" id="paymentProcessing">
+          <div class="payment-spinner"></div>
+          <span id="paymentProcessingText">Подтверждаем оплату...</span>
+        </div>
+
+        <div class="payment-success" id="paymentSuccess">
+          <div class="payment-success-hero">
+            <div class="payment-success-icon">
+              <div class="payment-success-ring" id="paymentSuccessRing">
+                <div class="payment-success-check"></div>
+              </div>
+            </div>
+            <div class="payment-success-title">Оплата успешна</div>
+            <div class="payment-success-subtitle">Платёж подтверждён. Ниже сформирован чек по вашему заказу.</div>
+          </div>
+
+          <div class="payment-receipt" id="paymentReceipt">
+            <div class="payment-receipt-head">
+              <div class="payment-receipt-title">Электронный чек</div>
+              <div class="payment-receipt-meta" id="paymentReceiptMeta">Сейчас</div>
+            </div>
+            <div class="payment-receipt-row muted">
+              <span>Заказ</span>
+              <span id="paymentReceiptOrder">—</span>
+            </div>
+            <div class="payment-receipt-row muted">
+              <span>Способ оплаты</span>
+              <span id="paymentReceiptMethod">—</span>
+            </div>
+            <div class="payment-receipt-row muted">
+              <span>Получение</span>
+              <span id="paymentReceiptDelivery">—</span>
+            </div>
+            <div class="payment-receipt-row muted">
+              <span>Адрес</span>
+              <span id="paymentReceiptAddress">—</span>
+            </div>
+            <div class="payment-receipt-items" id="paymentReceiptItems"></div>
+            <div class="payment-receipt-row total">
+              <span>Итого</span>
+              <span id="paymentReceiptTotal">0 ₽</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="payment-actions">
+          <button class="payment-btn secondary" id="paymentCancelBtn">Вернуться</button>
+          <button class="payment-btn primary" id="paymentConfirmBtn">Подтвердить оплату</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="repeat-pay-overlay" id="repeatPayOverlay">
+    <div class="repeat-pay-sheet">
+      <div class="repeat-pay-title">Повторить заказ</div>
+      <div class="repeat-pay-subtitle" id="repeatPaySubtitle">Выберите, как хотите оплатить повторный заказ.</div>
+      <div class="repeat-pay-options">
+        <button class="repeat-pay-option" data-repeat-method="card">
+          <strong>Банковская карта</strong>
+          <span>Откроется окно оплаты картой с вводом данных.</span>
+        </button>
+        <button class="repeat-pay-option" data-repeat-method="sbp">
+          <strong>СБП</strong>
+          <span>Откроется экран оплаты по СБП с подтверждением перевода.</span>
+        </button>
+        <button class="repeat-pay-option" data-repeat-method="cash">
+          <strong>Наличными при получении</strong>
+          <span>Повторный заказ оформится без онлайн-оплаты.</span>
+        </button>
+      </div>
+      <button class="repeat-pay-cancel" id="repeatPayCancelBtn">Отмена</button>
+    </div>
+  </div>
+
+  <script>
+  const qs = new URLSearchParams(location.search);
+  const hashParams = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+  hashParams.forEach((value, key) => {
+    if (!qs.has(key)) qs.set(key, value);
+  });
+
+  // Backend API URL - исправлено на правильный адрес Hugging Face
+  const BACKEND_URL = "https://sebbikkk-raipo-backend.hf.space";
+
+  const apiCandidates = [
+    qs.get("api"),
+    localStorage.getItem("raipo_api_base"),
+    BACKEND_URL,
+  ]
+    .filter(Boolean)
+    .map(v => String(v).replace(/\/$/, ""))
+    .filter((v, i, arr) => arr.indexOf(v) === i);
+
+  let API_BASE = apiCandidates[0] || BACKEND_URL;
+  console.log("API_BASE =", API_BASE);
+
+  if (qs.get("api")) {
+    localStorage.setItem("raipo_api_base", API_BASE);
+  }
+
+  let CURRENT_VK_ID = Number(qs.get("vk_id")) || 0;
+  let IS_ADMIN = false;
+  let ADMIN_ORDERS_OFFSET = 0;
+  const ADMIN_ORDERS_LIMIT = 20;
+  let ADMIN_ORDERS_STATUS_FILTER = null;
+  let adminAllProducts = [];
+  let adminAllCategories = [];
+  let pendingOrderPayload = null;
+  let pendingPaymentMethod = null;
+  let paymentTimerInterval = null;
+  let paymentSecondsLeft = 119;
+  let paymentSuccessOrder = null;
+  let paymentSuccessTimer = null;
+  let pendingRepeatOrder = null;
+
+  const state = {
+    vk_id: Number(qs.get("vk_id")) || null,
+    first_name: null,
+    last_name: null,
+    categories: [],
+    products: [],
+    orders: [],
+    activeCategoryId: null,
+    query: "",
+    cart: new Map(),
+    selectedProduct: null,
+  };
+
+  const statusText = {
+    pending: "принят",
+    processing: "в обработке",
+    assembling: "собирается",
+    delivering: "в доставке",
+    completed: "завершён",
+    cancelled: "отменён",
+  };
+
+  const paymentStatusText = {
+    paid: "оплачено",
+    unpaid: "не оплачено",
+    pending: "ожидает оплаты",
+    failed: "ошибка оплаты",
+    refunded: "возврат",
+  };
+
+  const ADMIN_STATUS_LABELS = {
+    pending: "Принят",
+    processing: "Обработка",
+    assembling: "Сборка",
+    delivering: "Доставка",
+    completed: "Выполнен",
+    cancelled: "Отменён",
+  };
+
+  const el = {
+    tabs: Array.from(document.querySelectorAll(".tab")),
+    screens: {
+      catalog: document.getElementById("catalogScreen"),
+      cart: document.getElementById("cartScreen"),
+      checkout: document.getElementById("checkoutScreen"),
+      history: document.getElementById("historyScreen"),
+      admin: document.getElementById("adminScreen"),
+    },
+    userLine: document.getElementById("userLine"),
+    cartPill: document.getElementById("cartPill"),
+    searchInput: document.getElementById("searchInput"),
+    categoryChips: document.getElementById("categoryChips"),
+    productGrid: document.getElementById("productGrid"),
+    cartList: document.getElementById("cartList"),
+    ordersList: document.getElementById("ordersList"),
+    totalSum: document.getElementById("totalSum"),
+    primaryBtn: document.getElementById("primaryBtn"),
+    clearCartBtn: document.getElementById("clearCartBtn"),
+    deliveryType: document.getElementById("deliveryType"),
+    addressField: document.getElementById("addressField"),
+    addressInput: document.getElementById("addressInput"),
+    phoneInput: document.getElementById("phoneInput"),
+    commentInput: document.getElementById("commentInput"),
+    paymentMethod: document.getElementById("paymentMethod"),
+    submitOrderBtn: document.getElementById("submitOrderBtn"),
+    orderResult: document.getElementById("orderResult"),
+    modal: document.getElementById("productModal"),
+    modalImage: document.getElementById("modalImage"),
+    modalTitle: document.getElementById("modalTitle"),
+    modalDescription: document.getElementById("modalDescription"),
+    modalStock: document.getElementById("modalStock"),
+    modalPrice: document.getElementById("modalPrice"),
+    modalAddBtn: document.getElementById("modalAddBtn"),
+    closeModalBtn: document.getElementById("closeModalBtn"),
+    paymentOverlay: document.getElementById("paymentOverlay"),
+    paymentTitle: document.getElementById("paymentTitle"),
+    paymentSubtitle: document.getElementById("paymentSubtitle"),
+    paymentAmount: document.getElementById("paymentAmount"),
+    paymentCaption: document.getElementById("paymentCaption"),
+    paymentCardVisual: document.getElementById("paymentCardVisual"),
+    paymentCardForm: document.getElementById("paymentCardForm"),
+    paymentCardNumber: document.getElementById("paymentCardNumber"),
+    paymentCardHolder: document.getElementById("paymentCardHolder"),
+    paymentCardExpiry: document.getElementById("paymentCardExpiry"),
+    paymentCardCvv: document.getElementById("paymentCardCvv"),
+    paymentCardPreview: document.getElementById("paymentCardPreview"),
+    paymentCardHolderPreview: document.getElementById("paymentCardHolderPreview"),
+    paymentCardExpiryPreview: document.getElementById("paymentCardExpiryPreview"),
+    paymentSbpView: document.getElementById("paymentSbpView"),
+    paymentSbpTimer: document.getElementById("paymentSbpTimer"),
+    paymentStatusText: document.getElementById("paymentStatusText"),
+    paymentProcessing: document.getElementById("paymentProcessing"),
+    paymentProcessingText: document.getElementById("paymentProcessingText"),
+    paymentSuccess: document.getElementById("paymentSuccess"),
+    paymentSuccessRing: document.getElementById("paymentSuccessRing"),
+    paymentReceiptMeta: document.getElementById("paymentReceiptMeta"),
+    paymentReceiptOrder: document.getElementById("paymentReceiptOrder"),
+    paymentReceiptMethod: document.getElementById("paymentReceiptMethod"),
+    paymentReceiptDelivery: document.getElementById("paymentReceiptDelivery"),
+    paymentReceiptAddress: document.getElementById("paymentReceiptAddress"),
+    paymentReceiptItems: document.getElementById("paymentReceiptItems"),
+    paymentReceiptTotal: document.getElementById("paymentReceiptTotal"),
+    paymentCloseBtn: document.getElementById("paymentCloseBtn"),
+    paymentCancelBtn: document.getElementById("paymentCancelBtn"),
+    paymentConfirmBtn: document.getElementById("paymentConfirmBtn"),
+    repeatPayOverlay: document.getElementById("repeatPayOverlay"),
+    repeatPaySubtitle: document.getElementById("repeatPaySubtitle"),
+    repeatPayCancelBtn: document.getElementById("repeatPayCancelBtn"),
+    repeatPayOptions: Array.from(document.querySelectorAll("[data-repeat-method]")),
+  };
+
+  function money(value) {
+    return `${Number(value || 0).toFixed(2)} ₽`;
+  }
+
+  function paymentMethodLabel(value) {
+    if (value === "card") return "Банковская карта";
+    if (value === "sbp") return "СБП";
+    return "Наличными при получении";
+  }
+
+  function paymentStatusLabel(value) {
+    return paymentStatusText[value] || value || "не оплачено";
+  }
+
+  function closeRepeatPaymentPicker() {
+    pendingRepeatOrder = null;
+    el.repeatPayOverlay.classList.remove("open");
+  }
+
+  function buildRepeatOrderPayload(order, paymentMethod) {
+    const items = (order.items || [])
+      .map(item => ({
+        product_id: Number(item.product_id),
+        quantity: Number(item.quantity || 0),
+      }))
+      .filter(item => Number.isFinite(item.product_id) && item.product_id > 0 && item.quantity > 0);
+
+    if (!items.length) {
+      toast("В этом заказе не найдено товаров для повтора");
+      return null;
+    }
+
+    const deliveryType = order.delivery_type || (order.address ? "delivery" : "pickup");
+    return {
+      vk_id: Number(state.vk_id),
+      first_name: state.first_name,
+      last_name: state.last_name,
+      phone: el.phoneInput.value.trim() || null,
+      items,
+      delivery_type: deliveryType,
+      address: deliveryType === "pickup" ? "" : String(order.address || ""),
+      comment: `Повтор заказа #${order.id}`,
+      payment_method: paymentMethod,
+      pay_now: paymentMethod !== "cash",
+    };
+  }
+
+  function openRepeatPaymentPicker(orderId) {
+    const order = state.orders.find(item => Number(item.id) === Number(orderId));
+    if (!order) {
+      toast("Заказ для повтора не найден");
+      return;
+    }
+    pendingRepeatOrder = order;
+    el.repeatPaySubtitle.textContent = `Заказ #${order.id} на сумму ${money(order.total_amount)}. Выберите способ оплаты.`;
+    el.repeatPayOverlay.classList.add("open");
+  }
+
+  async function repeatOrderWithMethod(paymentMethod) {
+    if (!pendingRepeatOrder) return;
+    const order = pendingRepeatOrder;
+    const payload = buildRepeatOrderPayload(order, paymentMethod);
+    if (!payload) {
+      closeRepeatPaymentPicker();
+      return;
+    }
+    closeRepeatPaymentPicker();
+    if (paymentMethod === "cash") {
+      await finalizeOrder(payload);
+      return;
+    }
+    openPaymentModal(payload);
+  }
+
+  async function handleRepeatLaunchFlow() {
+    const orderId = parseInt(qs.get("repeat_order_id"), 10);
+    const paymentMethod = qs.get("repeat_payment");
+    if (!orderId || !["card", "sbp", "cash"].includes(paymentMethod || "")) return;
+    const order = state.orders.find(item => Number(item.id) === orderId);
+    if (!order) return;
+    qs.delete("repeat_order_id");
+    qs.delete("repeat_payment");
+    if (history.replaceState) {
+      const cleanQuery = qs.toString();
+      history.replaceState(null, "", `${location.pathname}${cleanQuery ? `?${cleanQuery}` : ""}`);
+    }
+    const payload = buildRepeatOrderPayload(order, paymentMethod);
+    if (!payload) return;
+    if (paymentMethod === "cash") {
+      await finalizeOrder(payload);
+      return;
+    }
+    openPaymentModal(payload);
+  }
+
+  function deliveryLabel(value) {
+    return value === "pickup" ? "Самовывоз" : "Доставка";
+  }
+
+  function renderPaymentReceipt(order, payload) {
+    const items = Array.isArray(order.items) && order.items.length
+      ? order.items
+      : payload.items.map(item => {
+          const cartItem = state.cart.get(Number(item.product_id));
+          return {
+            name: cartItem?.product?.name || `Товар ${item.product_id}`,
+            quantity: item.quantity,
+            price: Number(cartItem?.product?.price || 0),
+          };
+        });
+
+    el.paymentReceiptMeta.textContent = new Date().toLocaleString("ru-RU", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    el.paymentReceiptOrder.textContent = `#${order.order_id || order.id || "—"}`;
+    el.paymentReceiptMethod.textContent = paymentMethodLabel(payload.payment_method);
+    el.paymentReceiptDelivery.textContent = deliveryLabel(payload.delivery_type);
+    el.paymentReceiptAddress.textContent = payload.delivery_type === "pickup"
+      ? "Пункт выдачи РАЙПО"
+      : (payload.address || "—");
+    el.paymentReceiptItems.innerHTML = items.map(item => {
+      const quantity = Number(item.quantity || 0);
+      const price = Number(item.price || 0);
+      return `
+        <div class="payment-receipt-row">
+          <span>${adminEsc(item.name)} × ${quantity}</span>
+          <span>${money(price * quantity)}</span>
+        </div>
+      `;
+    }).join("");
+    el.paymentReceiptTotal.textContent = money(order.total_amount || cartTotals().total);
+  }
+
+  function showPaymentSuccess(order, payload) {
+    paymentSuccessOrder = order;
+    clearTimeout(paymentSuccessTimer);
+    renderPaymentReceipt(order, payload);
+    el.paymentCardForm.classList.add("hidden");
+    el.paymentCardVisual.classList.add("hidden");
+    el.paymentSbpView.classList.add("hidden");
+    el.paymentProcessing.classList.remove("show");
+    el.paymentSuccess.classList.add("show");
+    el.paymentSuccessRing.classList.remove("done");
+    el.paymentSuccessRing.classList.remove("animate");
+    void el.paymentSuccessRing.offsetWidth;
+    el.paymentSuccessRing.classList.add("animate");
+    paymentSuccessTimer = window.setTimeout(() => {
+      el.paymentSuccessRing.classList.remove("animate");
+      el.paymentSuccessRing.classList.add("done");
+    }, 820);
+    el.paymentTitle.textContent = "Оплата заказа";
+    el.paymentSubtitle.textContent = "Платёж прошёл успешно, чек сформирован.";
+    el.paymentCaption.textContent = "Заказ оплачен и передан в обработку";
+    el.paymentConfirmBtn.dataset.mode = "close";
+    el.paymentConfirmBtn.textContent = "Готово";
+    el.paymentConfirmBtn.disabled = false;
+    el.paymentCancelBtn.classList.add("hidden");
+    el.paymentCloseBtn.classList.add("hidden");
+  }
+
+  function toast(message) {
+    try {
+      if (window.vkBridge) {
+        vkBridge.send("VKWebAppShowSnackbar", { text: message });
+        return;
+      }
+    } catch (error) {}
+    alert(message);
+  }
+
+  async function api(path, options = {}, base = API_BASE) {
+    const response = await fetch(`${base}${path}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {}),
+      },
+    });
+    if (!response.ok) {
+      let detail = `HTTP ${response.status}`;
+      try {
+        const data = await response.json();
+        detail = data.detail || data.error || detail;
+      } catch (error) {}
+      throw new Error(detail);
+    }
+    if (response.status === 204) {
+      return null;
+    }
+    return response.json();
+  }
+
+  async function discoverApiBase() {
+    for (const candidate of apiCandidates) {
+      try {
+        const health = await api("/health", { method: "GET" }, candidate);
+        if (health && health.ok) {
+          API_BASE = candidate;
+          localStorage.setItem("raipo_api_base", API_BASE);
+          return API_BASE;
+        }
+      } catch (error) {}
+    }
+    throw new Error(`Backend API недоступен. Проверенные адреса: ${apiCandidates.join(", ")}`);
+  }
+
+  function cartKey() {
+    return state.vk_id ? `raipo_cart_${state.vk_id}` : "raipo_cart_guest";
+  }
+
+  function loadCart() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(cartKey()) || "[]");
+      state.cart.clear();
+      for (const item of saved) {
+        if (item.product && item.product_id && item.quantity > 0) {
+          state.cart.set(Number(item.product_id), { product: item.product, quantity: Number(item.quantity) });
+        }
+      }
+    } catch (error) {}
+  }
+
+  function saveCart() {
+    const data = Array.from(state.cart.entries()).map(([product_id, value]) => ({
+      product_id,
+      quantity: value.quantity,
+      product: value.product,
+    }));
+    localStorage.setItem(cartKey(), JSON.stringify(data));
+  }
+
+  function cartTotals() {
+    let count = 0;
+    let total = 0;
+    for (const value of state.cart.values()) {
+      count += value.quantity;
+      total += Number(value.product.price || 0) * value.quantity;
+    }
+    return { count, total };
+  }
+
+  function syncCartUi() {
+    const { count, total } = cartTotals();
+    el.cartPill.textContent = `${count} ${count === 1 ? "товар" : "товаров"}`;
+    el.totalSum.textContent = money(total);
+  }
+
+  function setScreen(name) {
+    el.tabs.forEach(tab => tab.classList.toggle("active", tab.dataset.screen === name));
+    Object.entries(el.screens).forEach(([key, node]) => node.classList.toggle("active", key === name));
+    el.primaryBtn.classList.toggle("hidden", name === "admin");
+    el.primaryBtn.textContent = name === "catalog" ? "В корзину" : name === "cart" ? "К заказу" : name === "checkout" ? "История" : "Каталог";
+    if (name === "cart") renderCart();
+    if (name === "history") loadOrders();
+    if (name === "admin") onAdminTabOpen();
+  }
+
+  function productImage(product, target) {
+    target.innerHTML = "";
+    if (product.image) {
+      const img = document.createElement("img");
+      img.src = product.image;
+      img.alt = product.name || "Товар";
+      img.loading = "lazy";
+      img.onerror = () => {
+        target.textContent = (product.name || "Р").slice(0, 1).toUpperCase();
+      };
+      target.appendChild(img);
+    } else {
+      target.textContent = (product.name || "Р").slice(0, 1).toUpperCase();
+    }
+  }
+
+  function filteredProducts() {
+    const query = state.query.trim().toLowerCase();
+    return state.products.filter(product => {
+      const matchesCategory = state.activeCategoryId === null || Number(product.category_id) === state.activeCategoryId;
+      const haystack = `${product.name || ""} ${product.description || ""}`.toLowerCase();
+      return matchesCategory && (!query || haystack.includes(query));
+    });
+  }
+
+  function renderCategories() {
+    el.categoryChips.innerHTML = "";
+    const all = document.createElement("button");
+    all.className = `chip${state.activeCategoryId === null ? " active" : ""}`;
+    all.textContent = "Все";
+    all.onclick = () => {
+      state.activeCategoryId = null;
+      renderCategories();
+      renderProducts();
+    };
+    el.categoryChips.appendChild(all);
+
+    for (const category of state.categories) {
+      const chip = document.createElement("button");
+      chip.className = `chip${state.activeCategoryId === Number(category.id) ? " active" : ""}`;
+      chip.textContent = category.name || `Категория ${category.id}`;
+      chip.onclick = () => {
+        state.activeCategoryId = Number(category.id);
+        renderCategories();
+        renderProducts();
+      };
+      el.categoryChips.appendChild(chip);
+    }
+  }
+
+  function renderProducts() {
+    const products = filteredProducts();
+    el.productGrid.innerHTML = "";
+    if (!products.length) {
+      el.productGrid.innerHTML = `<div class="empty">Товары не найдены. Попробуйте изменить поиск или категорию.</div>`;
+      return;
+    }
+
+    for (const product of products) {
+      const card = document.createElement("article");
+      card.className = "product";
+
+      const image = document.createElement("div");
+      image.className = "product-img";
+      productImage(product, image);
+      image.onclick = () => openProduct(product);
+
+      const body = document.createElement("div");
+      body.className = "product-body";
+      body.innerHTML = `
+        <div class="product-title">${escapeHtml(product.name || `Товар ${product.id}`)}</div>
+        <div class="product-desc">${escapeHtml(product.description || "Описание скоро появится")}</div>
+        <div class="stock">${stockLabel(product)}</div>
+      `;
+
+      const bottom = document.createElement("div");
+      bottom.className = "product-bottom";
+      bottom.innerHTML = `<div class="price">${money(product.price)}</div>`;
+      const add = document.createElement("button");
+      add.className = "btn primary";
+      add.textContent = "Добавить";
+      add.disabled = Number(product.stock_quantity ?? 1) <= 0;
+      add.onclick = () => addToCart(product);
+      bottom.appendChild(add);
+
+      body.appendChild(bottom);
+      card.appendChild(image);
+      card.appendChild(body);
+      card.onclick = event => {
+        if (event.target.tagName !== "BUTTON") openProduct(product);
+      };
+      el.productGrid.appendChild(card);
+    }
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;",
+    }[char]));
+  }
+
+  function stockLabel(product) {
+    if (product.stock_quantity === null || product.stock_quantity === undefined) return "Наличие уточняется";
+    const stock = Number(product.stock_quantity);
+    if (stock <= 0) return "Нет в наличии";
+    if (stock <= 5) return `Осталось ${stock}`;
+    return "В наличии";
+  }
+
+  function addToCart(product) {
+    if (Number(product.stock_quantity ?? 1) <= 0) {
+      toast("Товара нет в наличии");
+      return;
+    }
+    const id = Number(product.id);
+    const current = state.cart.get(id);
+    const nextQuantity = (current ? current.quantity : 0) + 1;
+    if (product.stock_quantity !== null && product.stock_quantity !== undefined && nextQuantity > Number(product.stock_quantity)) {
+      toast("Больше товара на складе нет");
+      return;
+    }
+    state.cart.set(id, { product, quantity: nextQuantity });
+    saveCart();
+    syncCartUi();
+    renderCart();
+    toast("Добавлено в корзину");
+  }
+
+  function setQuantity(productId, quantity) {
+    const current = state.cart.get(Number(productId));
+    if (!current) return;
+    const next = Math.max(0, Math.min(999, Number(quantity)));
+    if (next === 0) {
+      state.cart.delete(Number(productId));
+    } else {
+      state.cart.set(Number(productId), { product: current.product, quantity: next });
+    }
+    saveCart();
+    syncCartUi();
+    renderCart();
+  }
+
+  function renderCart() {
+    el.cartList.innerHTML = "";
+    const entries = Array.from(state.cart.entries());
+    if (!entries.length) {
+      el.cartList.innerHTML = `<div class="empty">Корзина пустая. Добавьте товары из каталога.</div>`;
+      return;
+    }
+
+    for (const [productId, item] of entries) {
+      const line = document.createElement("div");
+      line.className = "line";
+      line.innerHTML = `
+        <div>
+          <div class="line-title">${escapeHtml(item.product.name || `Товар ${productId}`)}</div>
+          <div class="line-sub">${money(item.product.price)} × ${item.quantity} = ${money(Number(item.product.price || 0) * item.quantity)}</div>
+        </div>
+      `;
+      const qty = document.createElement("div");
+      qty.className = "qty";
+      qty.innerHTML = `
+        <button class="icon-btn" aria-label="Уменьшить">−</button>
+        <div class="qty-value">${item.quantity}</div>
+        <button class="icon-btn" aria-label="Увеличить">+</button>
+        <button class="icon-btn" aria-label="Удалить">×</button>
+      `;
+      const buttons = qty.querySelectorAll("button");
+      buttons[0].onclick = () => setQuantity(productId, item.quantity - 1);
+      buttons[1].onclick = () => setQuantity(productId, item.quantity + 1);
+      buttons[2].onclick = () => setQuantity(productId, 0);
+      line.appendChild(qty);
+      el.cartList.appendChild(line);
+    }
+  }
+
+  function clearCart() {
+    state.cart.clear();
+    saveCart();
+    syncCartUi();
+    renderCart();
+  }
+
+  function openProduct(product) {
+    state.selectedProduct = product;
+    productImage(product, el.modalImage);
+    el.modalTitle.textContent = product.name || `Товар ${product.id}`;
+    el.modalDescription.textContent = product.description || "Описание скоро появится";
+    el.modalStock.textContent = stockLabel(product);
+    el.modalPrice.textContent = money(product.price);
+    el.modalAddBtn.disabled = Number(product.stock_quantity ?? 1) <= 0;
+    el.modal.classList.add("active");
+  }
+
+  function closeProduct() {
+    el.modal.classList.remove("active");
+    state.selectedProduct = null;
+  }
+
+  async function legacySubmitOrder() {
+    const totals = cartTotals();
+    if (totals.count === 0) {
+      toast("Корзина пуста");
+      setScreen("catalog");
+      return;
+    }
+    if (!state.vk_id) {
+      toast("Не удалось получить VK ID. Откройте приложение внутри VK или добавьте ?vk_id=1 для локальной проверки.");
+      return;
+    }
+    if (el.deliveryType.value === "delivery" && !el.addressInput.value.trim()) {
+      toast("Введите адрес доставки");
+      return;
+    }
+
+    const paymentMethod = el.paymentMethod.value;
+    const payload = {
+      vk_id: Number(state.vk_id),
+      first_name: state.first_name,
+      last_name: state.last_name,
+      phone: el.phoneInput.value.trim() || null,
+      items: Array.from(state.cart.entries()).map(([product_id, item]) => ({
+        product_id: Number(product_id),
+        quantity: item.quantity,
+      })),
+      delivery_type: el.deliveryType.value,
+      address: el.deliveryType.value === "pickup" ? "" : el.addressInput.value.trim(),
+      comment: el.commentInput.value.trim() || null,
+      payment_method: paymentMethod,
+      pay_now: paymentMethod !== "cash",
+    };
+
+    el.submitOrderBtn.disabled = true;
+    el.submitOrderBtn.textContent = paymentMethod === "cash" ? "Создаём заказ..." : "Имитируем оплату...";
+    try {
+      const order = await api("/orders", { method: "POST", body: JSON.stringify(payload) });
+      el.orderResult.classList.remove("hidden");
+      el.orderResult.innerHTML = `
+        Заказ <b>#${order.order_id}</b> создан.<br>
+        Статус оплаты: <b>${paymentStatusLabel(order.payment_status)}</b>.<br>
+        Итог: <b>${money(order.total_amount)}</b>.
+      `;
+      clearCart();
+      await loadOrders();
+      toast(paymentMethod === "cash" ? "Заказ создан" : "Оплата успешно имитирована");
+      try { await vkBridge.send("VKWebAppTapticNotificationOccurred", { type: "success" }); } catch (error) {}
+    } catch (error) {
+      toast(error.message || "Не удалось создать заказ");
+    } finally {
+      el.submitOrderBtn.disabled = false;
+      updateSubmitText();
+    }
+  }
+
+  function legacyUpdateSubmitText() {
+    el.submitOrderBtn.textContent = el.paymentMethod.value === "cash" ? "Оформить заказ" : "Оплатить и оформить";
+  }
+
+  function buildOrderPayload() {
+    const totals = cartTotals();
+    if (totals.count === 0) {
+      toast("Корзина пуста");
+      setScreen("catalog");
+      return null;
+    }
+    if (!state.vk_id) {
+      toast("Не удалось получить VK ID. Откройте приложение внутри VK или добавьте ?vk_id=1 для локальной проверки.");
+      return null;
+    }
+    if (el.deliveryType.value === "delivery" && !el.addressInput.value.trim()) {
+      toast("Введите адрес доставки");
+      return null;
+    }
+    const paymentMethod = el.paymentMethod.value;
+    return {
+      vk_id: Number(state.vk_id),
+      first_name: state.first_name,
+      last_name: state.last_name,
+      phone: el.phoneInput.value.trim() || null,
+      items: Array.from(state.cart.entries()).map(([product_id, item]) => ({
+        product_id: Number(product_id),
+        quantity: item.quantity,
+      })),
+      delivery_type: el.deliveryType.value,
+      address: el.deliveryType.value === "pickup" ? "" : el.addressInput.value.trim(),
+      comment: el.commentInput.value.trim() || null,
+      payment_method: paymentMethod,
+      pay_now: paymentMethod !== "cash",
+    };
+  }
+
+  function formatCardNumber(value) {
+    return String(value || "").replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim();
+  }
+
+  function formatCardExpiry(value) {
+    const digits = String(value || "").replace(/\D/g, "").slice(0, 4);
+    if (digits.length < 3) return digits;
+    return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  }
+
+  function updatePaymentPreview() {
+    el.paymentCardPreview.textContent = formatCardNumber(el.paymentCardNumber.value) || "•••• •••• •••• 4242";
+    el.paymentCardHolderPreview.textContent = (el.paymentCardHolder.value || "CARD HOLDER").toUpperCase();
+    el.paymentCardExpiryPreview.textContent = formatCardExpiry(el.paymentCardExpiry.value) || "12/30";
+  }
+
+  function resetPaymentState() {
+    clearInterval(paymentTimerInterval);
+    clearTimeout(paymentSuccessTimer);
+    paymentTimerInterval = null;
+    paymentSuccessTimer = null;
+    paymentSecondsLeft = 119;
+    pendingOrderPayload = null;
+    pendingPaymentMethod = null;
+    paymentSuccessOrder = null;
+    el.paymentProcessing.classList.remove("show");
+    el.paymentSuccess.classList.remove("show");
+    el.paymentSuccessRing.classList.remove("animate");
+    el.paymentSuccessRing.classList.remove("done");
+    el.paymentConfirmBtn.disabled = false;
+    el.paymentCancelBtn.disabled = false;
+    el.paymentCloseBtn.disabled = false;
+    el.paymentConfirmBtn.dataset.mode = "confirm";
+    el.paymentCancelBtn.classList.remove("hidden");
+    el.paymentCloseBtn.classList.remove("hidden");
+    el.paymentReceiptMeta.textContent = "—";
+    el.paymentReceiptOrder.textContent = "—";
+    el.paymentReceiptMethod.textContent = "—";
+    el.paymentReceiptDelivery.textContent = "—";
+    el.paymentReceiptAddress.textContent = "—";
+    el.paymentReceiptItems.innerHTML = "";
+    el.paymentReceiptTotal.textContent = money(0);
+    el.paymentCardNumber.value = "";
+    el.paymentCardHolder.value = "";
+    el.paymentCardExpiry.value = "";
+    el.paymentCardCvv.value = "";
+    updatePaymentPreview();
+  }
+
+  function closePaymentModal() {
+    el.paymentOverlay.classList.remove("open");
+    resetPaymentState();
+  }
+
+  function updateSbpTimer() {
+    const mm = String(Math.floor(paymentSecondsLeft / 60)).padStart(2, "0");
+    const ss = String(paymentSecondsLeft % 60).padStart(2, "0");
+    el.paymentSbpTimer.textContent = `${mm}:${ss}`;
+  }
+
+  function startSbpTimer() {
+    clearInterval(paymentTimerInterval);
+    paymentSecondsLeft = 119;
+    updateSbpTimer();
+    paymentTimerInterval = setInterval(() => {
+      paymentSecondsLeft = Math.max(0, paymentSecondsLeft - 1);
+      updateSbpTimer();
+      if (paymentSecondsLeft === 0) {
+        clearInterval(paymentTimerInterval);
+        el.paymentStatusText.textContent = "Срок ожидания истёк. Откройте оплату заново, чтобы получить новый код.";
+        el.paymentConfirmBtn.disabled = true;
+      }
+    }, 1000);
+  }
+
+  function openPaymentModal(payload) {
+    pendingOrderPayload = payload;
+    pendingPaymentMethod = payload.payment_method;
+    el.paymentAmount.textContent = adminMoney(cartTotals().total);
+    el.paymentCaption.textContent = payload.delivery_type === "pickup" ? "Самовывоз после подтверждения оплаты" : "Доставка после подтверждения оплаты";
+    el.paymentProcessing.classList.remove("show");
+    el.paymentSuccess.classList.remove("show");
+    el.paymentSuccessRing.classList.remove("animate");
+    el.paymentConfirmBtn.disabled = false;
+    el.paymentCancelBtn.disabled = false;
+    el.paymentCloseBtn.disabled = false;
+    el.paymentConfirmBtn.dataset.mode = "confirm";
+    el.paymentCancelBtn.classList.remove("hidden");
+    el.paymentCloseBtn.classList.remove("hidden");
+    if (payload.payment_method === "sbp") {
+      el.paymentTitle.textContent = "Оплата через СБП";
+      el.paymentSubtitle.textContent = "Экран похож на реальную оплату по СБП, но без открытия банковского приложения.";
+      el.paymentCardForm.classList.add("hidden");
+      el.paymentCardVisual.classList.add("hidden");
+      el.paymentSbpView.classList.remove("hidden");
+      el.paymentStatusText.textContent = "Ожидаем подтверждение перевода по СБП.";
+      el.paymentConfirmBtn.textContent = "Я оплатил";
+      startSbpTimer();
+    } else {
+      clearInterval(paymentTimerInterval);
+      el.paymentTitle.textContent = "Оплата картой";
+      el.paymentSubtitle.textContent = "Введите данные карты и подтвердите оплату, как в обычном платёжном окне.";
+      el.paymentCardForm.classList.remove("hidden");
+      el.paymentCardVisual.classList.remove("hidden");
+      el.paymentSbpView.classList.add("hidden");
+      el.paymentStatusText.textContent = "Можно ввести любые данные карты. Платёж работает как демонстрационный сценарий.";
+      el.paymentConfirmBtn.textContent = "Оплатить";
+      updatePaymentPreview();
+    }
+    el.paymentOverlay.classList.add("open");
+  }
+
+  async function finalizeOrder(payload) {
+    const paymentMethod = payload.payment_method;
+    el.submitOrderBtn.disabled = true;
+    el.submitOrderBtn.textContent = paymentMethod === "cash" ? "Создаём заказ..." : "Подтверждаем оплату...";
+    try {
+      const order = await api("/orders", { method: "POST", body: JSON.stringify(payload) });
+      el.orderResult.classList.remove("hidden");
+      el.orderResult.innerHTML = `
+        Заказ <b>#${order.order_id}</b> создан.<br>
+        Статус оплаты: <b>${paymentStatusLabel(order.payment_status)}</b>.<br>
+        Итого: <b>${money(order.total_amount)}</b>.
+      `;
+      clearCart();
+      await loadOrders();
+      toast(paymentMethod === "cash" ? "Заказ создан" : "Оплата успешно подтверждена");
+      try { await vkBridge.send("VKWebAppTapticNotificationOccurred", { type: "success" }); } catch (error) {}
+      return order;
+    } catch (error) {
+      toast(error.message || "Не удалось создать заказ");
+      return null;
+    } finally {
+      el.submitOrderBtn.disabled = false;
+      updateSubmitText();
+    }
+  }
+
+  async function confirmPayment() {
+    if (el.paymentConfirmBtn.dataset.mode === "close") {
+      closePaymentModal();
+      return;
+    }
+    if (!pendingOrderPayload) return;
+    if (pendingPaymentMethod === "card") {
+      const cardNumber = formatCardNumber(el.paymentCardNumber.value);
+      const holder = el.paymentCardHolder.value.trim();
+      const expiry = formatCardExpiry(el.paymentCardExpiry.value);
+      const cvv = String(el.paymentCardCvv.value || "").replace(/\D/g, "");
+      if (cardNumber.replace(/\s/g, "").length < 12 || !holder || expiry.length !== 5 || cvv.length < 3) {
+        adminShowToast("Заполните данные карты", true);
+        return;
+      }
+    } else if (pendingPaymentMethod === "sbp" && paymentSecondsLeft === 0) {
+      adminShowToast("Код СБП истёк, откройте оплату заново", true);
+      return;
+    }
+    el.paymentConfirmBtn.disabled = true;
+    el.paymentCancelBtn.disabled = true;
+    el.paymentCloseBtn.disabled = true;
+    el.paymentProcessing.classList.add("show");
+    el.paymentProcessingText.textContent = pendingPaymentMethod === "sbp" ? "Проверяем перевод по СБП..." : "Авторизуем оплату по карте...";
+    await new Promise(resolve => setTimeout(resolve, pendingPaymentMethod === "sbp" ? 1800 : 1400));
+    const payload = pendingOrderPayload;
+    const order = await finalizeOrder(payload);
+    if (order) {
+      showPaymentSuccess(order, payload);
+    } else {
+      el.paymentProcessing.classList.remove("show");
+      el.paymentConfirmBtn.disabled = false;
+      el.paymentCancelBtn.disabled = false;
+      el.paymentCloseBtn.disabled = false;
+    }
+  }
+
+  async function submitOrder() {
+    const payload = buildOrderPayload();
+    if (!payload) return;
+    if (payload.payment_method === "cash") {
+      await finalizeOrder(payload);
+      return;
+    }
+    openPaymentModal(payload);
+  }
+
+  function updateSubmitText() {
+    el.submitOrderBtn.textContent = el.paymentMethod.value === "cash" ? "Оформить заказ" : "Перейти к оплате";
+  }
+
+  async function loadOrders() {
+    if (!state.vk_id) {
+      state.orders = [];
+      el.ordersList.innerHTML = `<div class="empty">История появится после запуска приложения внутри VK.</div>`;
+      return;
+    }
+    try {
+      const orders = await api(`/orders/${state.vk_id}`);
+      state.orders = Array.isArray(orders) ? orders : [];
+      renderOrders(orders);
+    } catch (error) {
+      state.orders = [];
+      el.ordersList.innerHTML = `<div class="empty">Не удалось загрузить историю заказов.</div>`;
+    }
+  }
+
+  function renderOrders(orders) {
+    el.ordersList.innerHTML = "";
+    if (!orders.length) {
+      el.ordersList.innerHTML = `<div class="empty">Заказов пока нет.</div>`;
+      return;
+    }
+    for (const order of orders) {
+      const node = document.createElement("article");
+      node.className = "order";
+      const items = (order.items || []).map(item => `${escapeHtml(item.name)} × ${item.quantity}`).join("<br>");
+      node.innerHTML = `
+        <div class="order-head">
+          <div>Заказ #${order.id}</div>
+          <div class="badge">${statusText[order.status] || order.status || "статус"}</div>
+        </div>
+        <div class="line-sub">${String(order.created_at || "").slice(0, 16)} · ${money(order.total_amount)} · ${paymentStatusLabel(order.payment_status)}</div>
+        <div class="line-sub" style="margin-top:8px">${items || "Состав не указан"}</div>
+        <div class="order-actions">
+          <button class="order-repeat-btn" data-repeat-order-id="${order.id}">Повторить заказ</button>
+        </div>
+      `;
+      el.ordersList.appendChild(node);
+    }
+  }
+
+  async function initVk() {
+    try {
+      if (window.vkBridge) {
+        await vkBridge.send("VKWebAppInit");
+        const user = await vkBridge.send("VKWebAppGetUserInfo");
+        state.vk_id = user.id;
+        CURRENT_VK_ID = user.id;
+        state.first_name = user.first_name || null;
+        state.last_name = user.last_name || null;
+        el.userLine.textContent = `${user.first_name || "Покупатель"} · VK ID ${user.id}`;
+        if (CURRENT_VK_ID > 0) {
+          try {
+            const data = await api(`/admin/check?vk_id=${CURRENT_VK_ID}`);
+            IS_ADMIN = data.is_admin === true;
+          } catch (error) {
+            IS_ADMIN = false;
+          }
+        }
+        if (IS_ADMIN) {
+          document.getElementById("tab-admin").style.display = "block";
+        }
+      }
+    } catch (error) {
+      if (state.vk_id) {
+        CURRENT_VK_ID = state.vk_id;
+        el.userLine.textContent = `Локальная проверка · VK ID ${state.vk_id}`;
+      } else {
+        el.userLine.textContent = "Откройте внутри VK для оформления заказов";
+      }
+    }
+    if (!IS_ADMIN && CURRENT_VK_ID > 0) {
+      try {
+        const data = await api(`/admin/check?vk_id=${CURRENT_VK_ID}`);
+        IS_ADMIN = data.is_admin === true;
+      } catch (error) {}
+    }
+    if (IS_ADMIN) {
+      document.getElementById("tab-admin").style.display = "block";
+    }
+    loadCart();
+    syncCartUi();
+  }
+
+  async function loadCatalog() {
+    try {
+      await discoverApiBase();
+      const [categories, products] = await Promise.all([
+        api("/categories"),
+        api("/products"),
+      ]);
+      state.categories = Array.isArray(categories) ? categories : [];
+      state.products = Array.isArray(products) ? products : [];
+    } catch (error) {
+      el.categoryChips.innerHTML = "";
+      el.productGrid.innerHTML = `<div class="empty">Не удалось загрузить каталог. Проверьте backend API: ${escapeHtml(API_BASE)}</div>`;
+      toast("Не удалось загрузить каталог");
+    }
+    renderCategories();
+    renderProducts();
+  }
+
+  async function adminFetch(path, opts = {}, extra = {}) {
+    const qs = new URLSearchParams({ vk_id: CURRENT_VK_ID, ...extra }).toString();
+    return api(`${path}?${qs}`, opts);
+  }
+
+  function showAdminSection(name) {
+    document.querySelectorAll(".admin-section").forEach(section => section.classList.add("hidden"));
+    document.querySelectorAll(".admin-subnav-btn").forEach(btn => btn.classList.remove("active"));
+    document.getElementById(`admin-${name}`).classList.remove("hidden");
+    document.querySelector(`.admin-subnav-btn[data-admin-section="${name}"]`)?.classList.add("active");
+    if (name === "dashboard") loadAdminDashboard();
+    if (name === "orders") loadAdminOrders();
+    if (name === "products") loadAdminProducts();
+    if (name === "categories") loadAdminCategories();
+  }
+
+  function onAdminTabOpen() {
+    showAdminSection("dashboard");
+  }
+
+  function adminMoney(v) {
+    return new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", maximumFractionDigits: 2 }).format(v || 0);
+  }
+
+  function adminDate(s) {
+    if (!s) return "—";
+    return new Date(s).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function adminEsc(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  let adminToastTimer;
+  function adminShowToast(msg, isErr = false) {
+    let t = document.getElementById("admin-toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "admin-toast";
+      t.style.cssText = "position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(60px);background:#2d6a4f;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:500;z-index:2000;opacity:0;transition:all .3s;white-space:nowrap";
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.background = isErr ? "#c0392b" : "#2d6a4f";
+    t.style.opacity = "1";
+    t.style.transform = "translateX(-50%) translateY(0)";
+    clearTimeout(adminToastTimer);
+    adminToastTimer = setTimeout(() => {
+      t.style.opacity = "0";
+      t.style.transform = "translateX(-50%) translateY(60px)";
+    }, 2500);
+  }
+
+  function adminOrderCard(o, showStatusSelect) {
+    const detailId = `order-detail-${o.id}`;
+    return `
+      <div class="admin-order-card">
+        <div class="admin-order-card-header">
+          <span class="admin-order-id">#${o.id}</span>
+          <span class="admin-order-amount">${adminMoney(o.total_amount)}</span>
+        </div>
+        <div class="admin-order-meta">
+          ${ADMIN_STATUS_LABELS[o.status] || o.status} · ${o.delivery_type === "delivery" ? "Доставка" : "Самовывоз"} · ${adminDate(o.created_at)}
+        </div>
+        ${showStatusSelect ? `
+          <select class="admin-status-select" onchange="adminPatchStatus(${o.id}, this.value)">
+            ${Object.entries(ADMIN_STATUS_LABELS).map(([v, l]) => `<option value="${v}"${o.status === v ? " selected" : ""}>${l}</option>`).join("")}
+          </select>` : ""}
+        <div style="margin-top:8px">
+          <button class="btn-icon-sm" style="width:100%" onclick="adminToggleOrderDetail(${o.id})">Подробнее ▾</button>
+        </div>
+        <div class="admin-order-detail" id="${detailId}">
+          <div style="font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:6px">Адрес: ${o.address || "—"}</div>
+          ${(o.items || []).map(i => `<div class="admin-order-item-row"><span>${adminEsc(i.name)} × ${i.quantity}</span><span>${adminMoney(i.price * i.quantity)}</span></div>`).join("")}
+          ${(o.items || []).length ? `<div class="admin-order-item-row" style="font-weight:600;color:#fff;margin-top:4px"><span>Итого</span><span>${adminMoney(o.total_amount)}</span></div>` : ""}
+        </div>
+      </div>`;
+  }
+
+  async function loadAdminDashboard() {
+    try {
+      const s = await adminFetch("/admin/stats");
+      const bs = s.by_status || {};
+      document.getElementById("admin-stats-grid").innerHTML = `
+        <div class="admin-stat-card"><div class="admin-stat-label">Всего заказов</div><div class="admin-stat-value">${s.total_orders}</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-label">Выручка</div><div class="admin-stat-value">${adminMoney(s.total_revenue)}</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-label">Ожидают</div><div class="admin-stat-value">${bs.pending || 0}</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-label">В доставке</div><div class="admin-stat-value">${bs.delivering || 0}</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-label">Выполнено</div><div class="admin-stat-value">${bs.completed || 0}</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-label">Отменено</div><div class="admin-stat-value">${bs.cancelled || 0}</div></div>
+      `;
+    } catch (error) {
+      console.error(error);
+    }
+
+    try {
+      const orders = await adminFetch("/admin/orders", {}, { limit: 10, offset: 0 });
+      document.getElementById("admin-recent-orders").innerHTML =
+        '<div style="padding:0 12px 6px;font-size:13px;color:rgba(255,255,255,0.4)">Последние заказы</div>' +
+        orders.map(o => adminOrderCard(o, false)).join("");
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  async function loadAdminOrders() {
+    document.getElementById("admin-orders-list").innerHTML = '<div style="text-align:center;padding:24px">Загрузка...</div>';
+    try {
+      const extra = { limit: ADMIN_ORDERS_LIMIT, offset: ADMIN_ORDERS_OFFSET };
+      if (ADMIN_ORDERS_STATUS_FILTER) extra.status = ADMIN_ORDERS_STATUS_FILTER;
+      const orders = await adminFetch("/admin/orders", {}, extra);
+      document.getElementById("admin-orders-list").innerHTML = orders.length ? orders.map(o => adminOrderCard(o, true)).join("") : '<div style="text-align:center;padding:24px;color:rgba(255,255,255,0.4)">Заказов нет</div>';
+      document.getElementById("admin-orders-count").textContent = `${orders.length} из ${ADMIN_ORDERS_LIMIT}`;
+      document.getElementById("admin-orders-prev").disabled = ADMIN_ORDERS_OFFSET === 0;
+      document.getElementById("admin-orders-next").disabled = orders.length < ADMIN_ORDERS_LIMIT;
+    } catch (error) {
+      document.getElementById("admin-orders-list").innerHTML = '<div style="text-align:center;padding:24px;color:#e74c3c">Ошибка загрузки</div>';
+    }
+  }
+
+  async function adminToggleOrderDetail(orderId) {
+    const el = document.getElementById(`order-detail-${orderId}`);
+    if (el.style.display === "block") {
+      el.style.display = "none";
+      return;
+    }
+    if (!el.dataset.loaded) {
+      el.innerHTML = '<div style="text-align:center;padding:8px">Загрузка...</div>';
+      el.style.display = "block";
+      try {
+        const o = await adminFetch(`/admin/orders/${orderId}`);
+        el.innerHTML = `
+          <div style="font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:6px">Адрес: ${o.address || "—"}</div>
+          ${(o.items || []).map(i => `<div class="admin-order-item-row"><span>${adminEsc(i.name)} × ${i.quantity}</span><span>${adminMoney(i.price * i.quantity)}</span></div>`).join("")}
+          <div class="admin-order-item-row" style="font-weight:600;color:#fff;margin-top:4px"><span>Итого</span><span>${adminMoney(o.total_amount)}</span></div>`;
+        el.dataset.loaded = "1";
+      } catch (error) {
+        el.innerHTML = '<div style="color:#e74c3c;font-size:12px">Ошибка загрузки</div>';
+      }
+    } else {
+      el.style.display = "block";
+    }
+  }
+
+  async function adminPatchStatus(orderId, status) {
+    try {
+      await api(`/orders/${orderId}/status?vk_id=${CURRENT_VK_ID}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      adminShowToast(`Статус заказа #${orderId} обновлён`);
+    } catch (error) {
+      adminShowToast("Ошибка обновления статуса", true);
+    }
+  }
+
+  function adminOrdersPage(dir) {
+    ADMIN_ORDERS_OFFSET = Math.max(0, ADMIN_ORDERS_OFFSET + dir * ADMIN_ORDERS_LIMIT);
+    loadAdminOrders();
+  }
+
+  async function loadAdminProducts() {
+    document.getElementById("admin-products-list").innerHTML = '<div style="text-align:center;padding:24px">Загрузка...</div>';
+    try {
+      const [products, categories] = await Promise.all([api("/products"), api("/categories")]);
+      adminAllProducts = products;
+      adminAllCategories = categories;
+      adminRenderProducts(products);
+    } catch (error) {
+      document.getElementById("admin-products-list").innerHTML = '<div style="text-align:center;padding:24px;color:#e74c3c">Ошибка загрузки</div>';
+    }
+  }
+
+  function adminRenderProducts(products) {
+    const list = document.getElementById("admin-products-list");
+    if (!products.length) {
+      list.innerHTML = '<div style="text-align:center;padding:24px;color:rgba(255,255,255,0.4)">Товаров нет</div>';
+      return;
+    }
+    list.innerHTML = products.map(p => {
+      const cat = adminAllCategories.find(c => c.id === p.category_id);
+      return `<div class="admin-product-card">
+        <div class="admin-product-info">
+          <div class="admin-product-name">${adminEsc(p.name)}</div>
+          <div class="admin-product-meta">${cat ? adminEsc(cat.name) : "—"} · остаток: ${p.stock_quantity ?? "?"}</div>
+        </div>
+        <div class="admin-product-price">${adminMoney(p.price)}</div>
+        <div class="admin-product-actions">
+          <button class="btn-icon-sm" onclick="adminEditProduct(${p.id})">✏️</button>
+          <button class="btn-icon-danger" onclick='adminConfirmDeleteProduct(${p.id}, ${JSON.stringify(String(p.name || ""))})'>🗑</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  function adminFilterProducts() {
+    const q = document.getElementById("admin-product-search").value.toLowerCase();
+    adminRenderProducts(q ? adminAllProducts.filter(p => String(p.name || "").toLowerCase().includes(q)) : adminAllProducts);
+  }
+
+  function adminOpenProductModal(p = null) {
+    document.getElementById("admin-pmodal-title").textContent = p ? "Редактировать товар" : "Добавить товар";
+    document.getElementById("admin-pmodal-id").value = p ? p.id : "";
+    document.getElementById("admin-pmodal-name").value = p ? p.name : "";
+    document.getElementById("admin-pmodal-desc").value = p ? (p.description || "") : "";
+    document.getElementById("admin-pmodal-price").value = p ? p.price : "";
+    document.getElementById("admin-pmodal-stock").value = p ? (p.stock_quantity ?? 0) : 0;
+    document.getElementById("admin-pmodal-image").value = p ? (p.image || "") : "";
+    const sel = document.getElementById("admin-pmodal-category");
+    sel.innerHTML = '<option value="">— выберите —</option>' + adminAllCategories.map(c => `<option value="${c.id}"${p && p.category_id === c.id ? " selected" : ""}>${adminEsc(c.name)}</option>`).join("");
+    document.getElementById("admin-product-modal").classList.add("open");
+  }
+
+  function adminEditProduct(id) {
+    const product = adminAllProducts.find(item => item.id === id);
+    if (product) adminOpenProductModal(product);
+  }
+
+  async function adminSaveProduct() {
+    const id = document.getElementById("admin-pmodal-id").value;
+    const body = {
+      name: document.getElementById("admin-pmodal-name").value.trim(),
+      price: parseFloat(document.getElementById("admin-pmodal-price").value),
+      category_id: parseInt(document.getElementById("admin-pmodal-category").value, 10),
+      description: document.getElementById("admin-pmodal-desc").value.trim() || null,
+      stock_quantity: parseInt(document.getElementById("admin-pmodal-stock").value, 10) || 0,
+      image: document.getElementById("admin-pmodal-image").value.trim() || null,
+    };
+    if (!body.name || Number.isNaN(body.price) || !body.category_id) {
+      adminShowToast("Заполните обязательные поля", true);
+      return;
+    }
+    try {
+      const url = id ? `/admin/products/${id}` : "/admin/products";
+      const method = id ? "PUT" : "POST";
+      await adminFetch(url, { method, body: JSON.stringify(body) });
+      adminShowToast(id ? "Товар обновлён" : "Товар добавлен");
+      document.getElementById("admin-product-modal").classList.remove("open");
+      loadAdminProducts();
+    } catch (error) {
+      adminShowToast(`Ошибка: ${error.message}`, true);
+    }
+  }
+
+  function adminConfirmDeleteProduct(id, name) {
+    if (!confirm(`Удалить товар «${name}»?`)) return;
+    adminFetch(`/admin/products/${id}`, { method: "DELETE" })
+      .then(() => {
+        adminShowToast("Товар удалён");
+        loadAdminProducts();
+      })
+      .catch(() => adminShowToast("Ошибка удаления", true));
+  }
+
+  async function loadAdminCategories() {
+    document.getElementById("admin-categories-list").innerHTML = '<div style="text-align:center;padding:24px">Загрузка...</div>';
+    try {
+      const [cats, products] = await Promise.all([api("/categories"), api("/products")]);
+      adminAllCategories = cats;
+      if (!cats.length) {
+        document.getElementById("admin-categories-list").innerHTML = '<div style="text-align:center;padding:24px;color:rgba(255,255,255,0.4)">Категорий нет</div>';
+        return;
+      }
+      document.getElementById("admin-categories-list").innerHTML = cats.map(c => {
+        const count = products.filter(p => p.category_id === c.id).length;
+        return `<div class="admin-category-card">
+          <div>
+            <div class="admin-category-name">${adminEsc(c.name)}</div>
+            <div class="admin-category-count">${count} товаров</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn-icon-sm" onclick='adminEditCategory(${c.id}, ${JSON.stringify(String(c.name || ""))})'>✏️</button>
+            <button class="btn-icon-danger" onclick='adminConfirmDeleteCategory(${c.id}, ${JSON.stringify(String(c.name || ""))})'>🗑</button>
+          </div>
+        </div>`;
+      }).join("");
+    } catch (error) {
+      document.getElementById("admin-categories-list").innerHTML = '<div style="text-align:center;padding:24px;color:#e74c3c">Ошибка загрузки</div>';
+    }
+  }
+
+  function adminOpenCategoryModal(id = null, name = "") {
+    document.getElementById("admin-cmodal-title").textContent = id ? "Редактировать категорию" : "Добавить категорию";
+    document.getElementById("admin-cmodal-id").value = id || "";
+    document.getElementById("admin-cmodal-name").value = name;
+    document.getElementById("admin-category-modal").classList.add("open");
+  }
+
+  function adminEditCategory(id, name) {
+    adminOpenCategoryModal(id, name);
+  }
+
+  async function adminSaveCategory() {
+    const id = document.getElementById("admin-cmodal-id").value;
+    const name = document.getElementById("admin-cmodal-name").value.trim();
+    if (!name) {
+      adminShowToast("Введите название", true);
+      return;
+    }
+    try {
+      const url = id ? `/admin/categories/${id}` : "/admin/categories";
+      const method = id ? "PUT" : "POST";
+      await adminFetch(url, { method, body: JSON.stringify({ name }) });
+      adminShowToast(id ? "Категория обновлена" : "Категория добавлена");
+      document.getElementById("admin-category-modal").classList.remove("open");
+      loadAdminCategories();
+    } catch (error) {
+      adminShowToast(`Ошибка: ${error.message}`, true);
+    }
+  }
+
+  function adminConfirmDeleteCategory(id, name) {
+    if (!confirm(`Удалить категорию «${name}»?`)) return;
+    adminFetch(`/admin/categories/${id}`, { method: "DELETE" })
+      .then(() => {
+        adminShowToast("Категория удалена");
+        loadAdminCategories();
+      })
+      .catch(() => adminShowToast("Ошибка удаления", true));
+  }
+
+  el.tabs.forEach(tab => tab.addEventListener("click", () => setScreen(tab.dataset.screen)));
+  document.querySelectorAll(".admin-subnav-btn").forEach(btn => {
+    btn.addEventListener("click", () => showAdminSection(btn.dataset.adminSection));
+  });
+  document.querySelectorAll("#admin-order-filters .filter-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      ADMIN_ORDERS_STATUS_FILTER = btn.dataset.status || null;
+      ADMIN_ORDERS_OFFSET = 0;
+      document.querySelectorAll("#admin-order-filters .filter-chip").forEach(item => item.classList.remove("active"));
+      btn.classList.add("active");
+      loadAdminOrders();
+    });
+  });
+  el.searchInput.addEventListener("input", event => {
+    state.query = event.target.value;
+    renderProducts();
+  });
+  el.primaryBtn.addEventListener("click", () => {
+    const active = el.tabs.find(tab => tab.classList.contains("active")).dataset.screen;
+    if (active === "catalog") setScreen("cart");
+    else if (active === "cart") setScreen("checkout");
+    else if (active === "checkout") setScreen("history");
+    else setScreen("catalog");
+  });
+  el.clearCartBtn.addEventListener("click", () => {
+    clearCart();
+    toast("Корзина очищена");
+  });
+  el.deliveryType.addEventListener("change", () => {
+    el.addressField.classList.toggle("hidden", el.deliveryType.value === "pickup");
+  });
+  el.paymentMethod.addEventListener("change", updateSubmitText);
+  el.submitOrderBtn.addEventListener("click", submitOrder);
+  el.closeModalBtn.addEventListener("click", closeProduct);
+  el.ordersList.addEventListener("click", event => {
+    const button = event.target.closest("[data-repeat-order-id]");
+    if (!button) return;
+    openRepeatPaymentPicker(button.dataset.repeatOrderId);
+  });
+  el.modal.addEventListener("click", event => {
+    if (event.target === el.modal) closeProduct();
+  });
+  el.modalAddBtn.addEventListener("click", () => {
+    if (state.selectedProduct) addToCart(state.selectedProduct);
+    closeProduct();
+  });
+  document.getElementById("admin-orders-prev").addEventListener("click", () => adminOrdersPage(-1));
+  document.getElementById("admin-orders-next").addEventListener("click", () => adminOrdersPage(1));
+  document.getElementById("admin-product-search").addEventListener("input", adminFilterProducts);
+  document.getElementById("admin-add-product").addEventListener("click", () => adminOpenProductModal());
+  document.getElementById("admin-save-product").addEventListener("click", adminSaveProduct);
+  document.getElementById("admin-add-category").addEventListener("click", () => adminOpenCategoryModal());
+  document.getElementById("admin-save-category").addEventListener("click", adminSaveCategory);
+  document.querySelectorAll("[data-close-modal]").forEach(btn => {
+    btn.addEventListener("click", () => document.getElementById(btn.dataset.closeModal).classList.remove("open"));
+  });
+  document.querySelectorAll(".admin-modal-overlay").forEach(modal => {
+    modal.addEventListener("click", event => {
+      if (event.target === modal) modal.classList.remove("open");
+    });
+  });
+  el.paymentCardNumber.addEventListener("input", () => {
+    el.paymentCardNumber.value = formatCardNumber(el.paymentCardNumber.value);
+    updatePaymentPreview();
+  });
+  el.paymentCardHolder.addEventListener("input", updatePaymentPreview);
+  el.paymentCardExpiry.addEventListener("input", () => {
+    el.paymentCardExpiry.value = formatCardExpiry(el.paymentCardExpiry.value);
+    updatePaymentPreview();
+  });
+  el.paymentCardCvv.addEventListener("input", () => {
+    el.paymentCardCvv.value = String(el.paymentCardCvv.value || "").replace(/\D/g, "").slice(0, 4);
+  });
+  el.paymentCloseBtn.addEventListener("click", closePaymentModal);
+  el.paymentCancelBtn.addEventListener("click", closePaymentModal);
+  el.paymentConfirmBtn.addEventListener("click", confirmPayment);
+  el.repeatPayCancelBtn.addEventListener("click", closeRepeatPaymentPicker);
+  el.repeatPayOptions.forEach(button => {
+    button.addEventListener("click", () => repeatOrderWithMethod(button.dataset.repeatMethod));
+  });
+  el.paymentOverlay.addEventListener("click", event => {
+    if (event.target === el.paymentOverlay && !el.paymentCloseBtn.disabled) closePaymentModal();
+  });
+  el.repeatPayOverlay.addEventListener("click", event => {
+    if (event.target === el.repeatPayOverlay) closeRepeatPaymentPicker();
+  });
+
+  (async function init() {
+    updateSubmitText();
+    updatePaymentPreview();
+    await initVk();
+    await loadCatalog();
+    renderCart();
+    await loadOrders();
+    await handleRepeatLaunchFlow();
+  })();
+  </script>
+</body>
+</html>
